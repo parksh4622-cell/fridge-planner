@@ -18,6 +18,8 @@ LG전자 AX School 실전 프로젝트 · 1팀 1호선 · R2
 <a href="docs/deliverables/AI_Agent_%EC%84%A4%EA%B3%84%EC%84%9C.md"><img src="https://img.shields.io/badge/Agent-Design-245C4E?style=for-the-badge" alt="AI Agent 설계서" /></a>
 <a href="docs/portfolio/README.md"><img src="https://img.shields.io/badge/GitHub-Contributions-24292F?style=for-the-badge&logo=github" alt="기여 기록" /></a>
 
+**[빠른 코드 리뷰](#quick-review) · [기술 사례](#03-engineering-case-studies) · [검증 결과](#04-quality--validation)**
+
 <img src="docs/portfolio/cover.png" alt="원잇 ONE-EAT 프로젝트와 앱 화면" width="100%" />
 
 </div>
@@ -33,6 +35,40 @@ LG전자 AX School 실전 프로젝트 · 1팀 1호선 · R2
 <sub>원본 팀 저장소의 공개 GitHub 기록 (2026-12-22 UTC). [작성 PR](docs/portfolio/authored-pull-requests.md) · [리뷰](docs/portfolio/reviews.md) · [전체 기록](docs/portfolio/README.md)</sub>
 
 > **개인 포트폴리오** · 원본 팀 프로젝트의 소스와 커밋 이력을 보존하고, R2 박서현의 기술적 기여와 검증 근거를 정리한 저장소입니다. [원본 팀 프로젝트](https://github.com/lgaxschool-main-project-team1/fridge-planner)
+
+## Quick Review
+
+개발 범위와 문제 해결 방식을 코드에서 확인할 수 있도록 대표 구현과 회귀시험을 연결했습니다.
+
+| 검토 순서 | 구현 소스 | 테스트 |
+| --- | --- | --- |
+| 1. 실행 재개와 장애 복구 | [recovery.py](backend/app/graphs/recovery.py) | [test_recovery_point.py](backend/tests/graphs/runner/test_recovery_point.py) |
+| 2. 추천 우선순위와 상태 호환성 | [menu_choice.py](backend/app/graphs/menu_choice.py) | [test_menu_choice.py](backend/tests/graphs/dinner_plan/test_menu_choice.py) |
+| 3. 감독 AI 실패 시 규칙 복귀 | [fridge_supervisor.py](backend/app/graphs/fridge_supervisor.py) | [test_r2_supervisor_evaluation.py](backend/tests/test_r2_supervisor_evaluation.py) |
+
+<details>
+<summary><b>로컬에서 대표 회귀시험 실행하기</b></summary>
+
+Python 3.12 환경에서 프로젝트를 내려받고 백엔드 의존성을 설치합니다.
+
+```bash
+git clone https://github.com/parksh4622-cell/fridge-planner.git
+cd fridge-planner/backend
+python -m venv .venv
+```
+
+가상환경 활성화 후 실행합니다. Windows PowerShell은 `.venv\Scripts\Activate.ps1`, macOS/Linux는 `source .venv/bin/activate`를 사용합니다.
+
+```bash
+python -m pip install -r requirements-dev.txt
+python -m pytest -q tests/graphs/runner/test_recovery_point.py tests/graphs/dinner_plan/test_menu_choice.py tests/test_r2_supervisor_evaluation.py
+```
+
+이 시험은 인메모리 체크포인트와 테스트용 Tool을 사용해 서버·API 키 없이 그래프의 핵심 동작을 확인합니다. 실제 API·Worker 통합 시험과 모델 호출 평가에 관한 기록은 [AI Agent 설계서](docs/deliverables/AI_Agent_%EC%84%A4%EA%B3%84%EC%84%9C.md)를 참고하세요.
+
+**재현 결과** · 2026-12-22, Python 3.12 / Windows에서 위 세 파일의 **80개 테스트가 모두 통과**했습니다 (9.49초, 원잇 포트폴리오 커밋 `436460c` 기준).
+
+</details>
 
 ## Engineering Highlights
 
@@ -66,6 +102,8 @@ LG전자 AX School 실전 프로젝트 · 1팀 1호선 · R2
 | 급식·알레르기·가족 조건·보유 재료 기반 추천, 아이 몫 조리 팁, 레시피 음성 안내 | 사진 재료 존재 확인, 휴대폰 영상 입출고·수량 후보, 부모 확인 후 재고 등록 | 채소 한 입 도전, 아이별 접시 달력, 확인된 급식·저녁 기반 주간 식품군 균형 |
 
 유치원·학교 급식 등록, 부족 재료의 대안과 장보기 목록, 가족 공간도 제공합니다. 월간 리포트는 가상 30일 기록을 기반으로 API·Worker 기능을 검증했고 화면을 구현했습니다. LG 오븐 연동은 팀 Mock, 냉장고 내장 카메라 직접 연동은 향후 확장 제안입니다.
+
+**시연 콘텐츠 제작 (R2)** · 실제 앱 화면을 활용한 Remotion 기반 시연 영상의 스토리 구성, 모션그래픽 및 편집에 참여했습니다.
 
 ## 02. System Architecture
 
