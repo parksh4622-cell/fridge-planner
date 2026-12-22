@@ -75,17 +75,16 @@ LG전자 AX School 실전 프로젝트 · 1팀 1호선 · R2
 
 ```mermaid
 flowchart LR
-    APP[Flutter 앱] --> API[FastAPI]
-    API -->|작업 발행| MQ[Redis Broker]
-    MQ --> WK[Celery Worker]
-    WK --> G[LangGraph A–D]
-    G <-->|체크포인트| DB[(MySQL)]
-    G --> AI[감독·계획 AI]
-    G --> TOOLS[Vision / Rule Tools]
-    API <-->|원장 조회·응답 수락| DB
+    APP["Flutter 앱"] --> API["FastAPI"]
+    API -->|작업 발행| MQ["Redis Broker"]
+    MQ --> WK["Celery Worker"]
+    WK --> G["LangGraph A–D"]
+    G -->|체크포인트| DB[("MySQL")]
+    DB --> G
+    G --> AI["감독·계획 AI"]
+    G --> TOOLS["Vision / Rule Tools"]
+    API -->|원장 조회·응답 수락| DB
     API -->|상태·질문·결과| APP
-    classDef focus fill:#276749,stroke:#276749,color:#fff;
-    class WK,G,AI focus;
 ```
 
 MySQL에 작업 원장과 LangGraph 체크포인트를 보존하고 Redis로 Worker 실행을 요청합니다. 그래프 레지스트리가 업무별 그래프를 선택하며, 앱엔 현재 진행 상태와 사용자 입력 요청을 전달합니다. API·DB·배포는 R6, 추천·검증의 도메인 규칙은 R3, Vision 판정 기준은 R1과 협업했습니다.
@@ -142,25 +141,23 @@ LLM의 유연한 판단과 명시적인 안전 규칙을 결합했습니다. A3 
 
 ```mermaid
 flowchart TD
-    R[규칙 Tool: 후보 사전 검증] --> P[A3 계획 AI: 후보 정렬]
-    P --> S[A3 감독 검토]
-    S -->|필요 시 한 번| P2[재정렬]
-    S -->|통과| U{부모 메뉴 선택}
+    R["규칙 Tool: 후보 사전 검증"] --> P["A3 계획 AI: 후보 정렬"]
+    P --> S["A3 감독 검토"]
+    S -->|필요 시 한 번| P2["재정렬"]
+    S -->|통과| U{"부모 메뉴 선택"}
     P2 --> U
-    U --> V[Vision 결과]
-    V --> A6{A6 감독 AI}
-    A6 -->|불분명| Q[재촬영 또는 질문]
+    U --> V["Vision 결과"]
+    V --> A6{"A6 감독 AI"}
+    A6 -->|불분명| Q["재촬영 또는 질문"]
     Q -->|합산 최대 2회| A6
-    Q -->|한도 도달| F[최종 묶음 확인]
+    Q -->|한도 도달| F["최종 묶음 확인"]
     F -->|확인| C
     F -->|부족·미확인| A7
-    A6 -->|재료 부족| A7[A7 대체 메뉴·구매 조율]
-    A6 -->|확인| C[A8 규칙 재검사]
+    A6 -->|재료 부족| A7["A7 대체 메뉴·구매 조율"]
+    A6 -->|확인| C["A8 규칙 재검사"]
     A7 --> C
-    C -->|통과| A9{A9 부모 승인}
-    C -->|미확인| H[추가 확인 / 보류]
-    classDef focus fill:#276749,stroke:#276749,color:#fff;
-    class P,S,P2,A6,A7 focus;
+    C -->|통과| A9{"A9 부모 승인"}
+    C -->|미확인| H["추가 확인 / 보류"]
 ```
 
 **LLM 평가와 개선** — 주간 식품군 횟수를 감독 AI가 잘못 읽어 불필요하게 후보 순서를 바꾸는 사례를 발견했습니다. 비교 여부를 Python 코드에서 계산하고 결과를 모델 입력으로 전달하도록 수정한 뒤 같은 고정 시험셋으로 재평가했습니다.
